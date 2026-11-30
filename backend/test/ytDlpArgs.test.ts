@@ -24,6 +24,13 @@ test('single video disables playlists, playlist is capped', () => {
   assert.equal(args[args.indexOf('--playlist-end') + 1], String(config.maxPlaylistItems));
 });
 
+test('output file name is capped in bytes (multi-byte titles, Errno 36)', () => {
+  for (const job of [video, playlist]) {
+    const args = buildYtDlpArgs(job);
+    assert.match(args[args.indexOf('-o') + 1], /%\(title\)\.200B\.%\(ext\)s$/);
+  }
+});
+
 test('no --proxy by default', () => {
   assert.ok(!buildYtDlpArgs(video).includes('--proxy'));
 });

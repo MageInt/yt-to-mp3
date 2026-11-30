@@ -16,7 +16,7 @@ if (process.env.FAKE_YTDLP_FAIL === 'bot') {
 console.log('[download]   0.0% of 1.00MiB');
 setTimeout(() => {
   console.log('[download] 100.0% of 1.00MiB');
-  const file = template.replace('%(playlist_index)s', '1').replace('%(title)s', 'Fake').replace('%(ext)s', ext);
+  const file = template.replace('%(playlist_index)s', '1').replace(/%\(title\)[^%]*?B/, 'Fake').replace('%(ext)s', ext);
   fs.writeFileSync(file, 'fake audio');
   process.exit(0);
 }, delay);

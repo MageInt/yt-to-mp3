@@ -288,6 +288,9 @@ export function checkCookiesSetup(): void {
   }
 }
 
+// Leaves room under NAME_MAX (255) for the playlist prefix and `.webm.part`/`.temp.mp3` suffixes.
+const TITLE_MAX_BYTES = 200;
+
 export function buildYtDlpArgs(
   job: Pick<Job, 'url' | 'tmpDir' | 'isPlaylist' | 'format'> & Partial<Pick<Job, 'userAgent'>>,
   cookieJarPath?: string,
@@ -304,9 +307,13 @@ export function buildYtDlpArgs(
     '--newline',
   ];
 
+  // Titles are cut to TITLE_MAX_BYTES bytes (`.NB`), not characters: a 100-character title made of
+  // multi-byte characters (emoji, invisible Unicode) would otherwise exceed the 255-byte file name
+  // limit and yt-dlp fails with "[Errno 36] Filename too long".
+  const title = `%(title).${TITLE_MAX_BYTES}B`;
   const outputTemplate = job.isPlaylist
-    ? path.join(job.tmpDir, '%(playlist_index)s - %(title)s.%(ext)s')
-    : path.join(job.tmpDir, '%(title)s.%(ext)s');
+    ? path.join(job.tmpDir, `%(playlist_index)s - ${title}.%(ext)s`)
+    : path.join(job.tmpDir, `${title}.%(ext)s`);
 
   args.push('-o', outputTemplate);
 
